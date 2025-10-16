@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Upload</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <button class="home-button" onclick="window.location.href='/'">Home</button>
+
+    <div class="container">
+        <h2>Compare Text</h2>
+        <textarea id="teacher_text" placeholder="Enter Teacher's Answer"></textarea>
+        <textarea id="student_text" placeholder="Enter Student's Answer"></textarea>
+        <button onclick="compareText()">Score</button>
+        <h3 id="result"></h3>
+    </div>
+
+    <script>
+        function compareText() {
+            const teacherText = document.getElementById("teacher_text").value;
+            const studentText = document.getElementById("student_text").value;
+
+            fetch("/text", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: `teacher_text=${encodeURIComponent(teacherText)}&student_text=${encodeURIComponent(studentText)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("result").innerText = `Score: ${data.score}%`;
+            });
+        }
+    </script>
+</body>
+</html>

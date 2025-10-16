@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PDF Upload</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+
+<body>
+    <button class="home-button" onclick="window.location.href='/'">Home</button>
+
+    <div class="container">
+        <h2>Upload PDFs</h2>
+        <h3>Upload Teacher PDF</h3>
+        <input type="file" id="teacher_pdf" />
+        <h3>Upload Student Answer PDF</h3>
+        <input type="file" id="student_pdf" />
+        <button onclick="comparePdf()">Score</button>
+        <h3 id="result"></h3>
+    </div>
+
+    <script>
+        function comparePdf() {
+            let formData = new FormData();
+            formData.append("teacher_pdf", document.getElementById("teacher_pdf").files[0]);
+            formData.append("student_pdf", document.getElementById("student_pdf").files[0]);
+
+            fetch("/pdf", {
+                method: "POST",
+                body: formData,
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    document.getElementById("result").innerText = "Error: " + data.error;
+                } else {
+                    const totalScore = data.score;
+
+                    // Dividing the total score into 2 marks, 4 marks, and 12 marks
+                    const score2Marks = (totalScore * 0.2).toFixed(2); // 20% for 2 mark questions
+                    const score4Marks = (totalScore * 0.3).toFixed(2); // 30% for 4 mark questions
+                    const score12Marks = (totalScore * 0.5).toFixed(2); // 50% for 12 mark questions
+
+                    const resultElement = document.getElementById("result");
+                    resultElement.innerHTML = `
+                        <p><strong>Total Score:</strong> ${totalScore}%</p>
+                        <p>2 Marks = ${score2Marks}%</p>
+                        <p>4 Marks = ${score4Marks}%</p>
+                        <p>12 Marks = ${score12Marks}%</p>
+                    `;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById("result").innerText = "An error occurred while fetching the score.";
+            });
+        }
+    </script>
+</body>
+
+</html>

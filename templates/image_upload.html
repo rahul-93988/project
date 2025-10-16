@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Upload</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <button class="home-button" onclick="window.location.href='/'">Home</button>
+
+    <div class="container">
+        <h2>Upload Images</h2>
+        <h3>Upload Teacher Image</h3>
+        <input type="file" id="teacher_image">
+        <h3>Upload Student Image</h3>
+        <input type="file" id="student_image">
+        <button onclick="compareImage()">Score</button>
+        <h3 id="result"></h3>
+    </div>
+
+    <script>
+        function compareImage() {
+            let formData = new FormData();
+            formData.append("teacher_image", document.getElementById("teacher_image").files[0]);
+            formData.append("student_image", document.getElementById("student_image").files[0]);
+
+            fetch("/image", {
+                method: "POST",
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("result").innerText = `Score: ${data.score}%`;
+            });
+        }
+    </script>
+</body>
+</html>
